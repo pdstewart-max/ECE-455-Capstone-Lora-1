@@ -46,8 +46,8 @@ float DriverDS18B20::readOneTemperature(size_t idx, bool controlPower) {
 
     if (controlPower) {
         // 1. Enable switched 3.3V power rail (3V3_S)
-        pinMode(WB_IO2, OUTPUT);
-        digitalWrite(WB_IO2, HIGH);
+        pinMode(PIN_3V3_S_EN, OUTPUT);
+        digitalWrite(PIN_3V3_S_EN, HIGH);
         // 2. Allow sensor time to stabilize after power-up
         delay(50);
     }
@@ -57,7 +57,7 @@ float DriverDS18B20::readOneTemperature(size_t idx, bool controlPower) {
     float tempC = sensors.getTempC(ECE455_DS18B20_ADDRESSES[idx]);
 
     // 4. Cut power to 3V3_S to minimize idle current drain
-    if (controlPower) digitalWrite(WB_IO2, LOW);
+    if (controlPower) digitalWrite(PIN_3V3_S_EN, LOW);
 
     if (!isValidTemperature(tempC)) {
         LOG_WARN("DS18B20 %zu temperature reading invalid: %.2f C", idx, tempC);
@@ -68,6 +68,10 @@ float DriverDS18B20::readOneTemperature(size_t idx, bool controlPower) {
 }
 
 bool DriverDS18B20::readAllTemperatures(float* temps, bool controlPower) {
+    if (PIN_3V3_S_EN == 0) {
+
+    }
+
     if (temps == nullptr) {
         LOG_ERROR("DS18B20 temperature output buffer is null");
         return false;
@@ -75,8 +79,8 @@ bool DriverDS18B20::readAllTemperatures(float* temps, bool controlPower) {
 
     if (controlPower) {
         // 1. Enable switched 3.3V power rail (3V3_S)
-        pinMode(WB_IO2, OUTPUT);
-        digitalWrite(WB_IO2, HIGH);
+        pinMode(PIN_3V3_S_EN, OUTPUT);
+        digitalWrite(PIN_3V3_S_EN, HIGH);
         // 2. Allow sensor time to stabilize after power-up
         delay(50);
     }
@@ -98,7 +102,7 @@ bool DriverDS18B20::readAllTemperatures(float* temps, bool controlPower) {
         validCount++;
     }
 
-    if (controlPower) digitalWrite(WB_IO2, LOW);
+    if (controlPower) digitalWrite(PIN_3V3_S_EN, LOW);
 
     if (validCount == 0) {
         LOG_ERROR("DS18B20 temperature string has no valid readings");

@@ -37,7 +37,7 @@ from meshtastic_custom import temp_string_pb2
 # CONFIGURATION
 # -------------------------------------------------------------------
 # SERIAL_PORT = os.environ.get("MESHTASTIC_SERIAL_PORT")
-SERIAL_PORT = "COM6"
+SERIAL_PORT = "COM7"
 DB_FILE = os.environ.get("WATER_MONITOR_DB", "water_monitor.db")
 
 METRIC_FIELDS = [

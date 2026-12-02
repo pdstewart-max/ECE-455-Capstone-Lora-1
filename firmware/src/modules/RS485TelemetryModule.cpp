@@ -275,6 +275,23 @@ bool RS485TelemetryModule::readY4000(meshtastic_SoilWaterMetrics &waterMetrics, 
     if (!readRegisters(Y4000_SLAVE_ID, 0x2601, 16, registers))
         return false;
 
+    uint16_t errorReg;
+    if (readRegisters(Y4000_SLAVE_ID, 0x0800, 1, &errorReg)) {
+        LOG_INFO("Y4000 Error Register: 0x%04X", (unsigned int)errorReg);
+    }
+    uint16_t versionReg[2];
+    if (readRegisters(Y4000_SLAVE_ID, 0x0700, 2, versionReg)) {
+        LOG_INFO("Y4000 Version Register: 0x%04X 0x%04X", (unsigned int)versionReg[0], (unsigned int)versionReg[1]);
+    }
+    uint16_t serialReg[7];
+    if (readRegisters(Y4000_SLAVE_ID, 0x0900, 7, serialReg)) {
+        LOG_INFO("Y4000 Serial Register: 0x%04X 0x%04X 0x%04X 0x%04X 0x%04X 0x%04X 0x%04X", (unsigned int)serialReg[0], (unsigned int)serialReg[1], (unsigned int)serialReg[2], (unsigned int)serialReg[3], (unsigned int)serialReg[4], (unsigned int)serialReg[5], (unsigned int)serialReg[6]);
+    }
+
+    for (int i=0; i < 16; i++) {
+        LOG_DEBUG("Register 0x%04X: 0x%04X", 0x2601 + i, (unsigned int)registers[i]);
+    }
+
     waterMetrics.has_dissolved_oxygen = true;
     waterMetrics.dissolved_oxygen = decodeY4000Float(&registers[0]);
     waterMetrics.has_turbidity = true;
@@ -409,6 +426,33 @@ bool RS485TelemetryModule::sendTempStringMessage(int16_t* tempBuffer, size_t sen
 // Handle received telemetry messages (not used in this module)
 bool RS485TelemetryModule::handleReceivedProtobuf(const meshtastic_MeshPacket &packet, meshtastic_Telemetry *telemetry)
 {
+    // if (telemetry->which_variant == meshtastic_Telemetry_temp_string_metrics_tag) {
+    //     const auto &temperatures = telemetry->variant.temp_string_metrics.temperatures;
+    //     const size_t size = temperatures.size;
+    //     if (size > sizeof(temperatures.bytes) || size % sizeof(int16_t) != 0) {
+    //         LOG_WARN("Temperature string from !%08x has invalid size %u", static_cast<unsigned>(packet.from),
+    //                  static_cast<unsigned>(size));
+    //     } else {
+    //         const size_t sensorCount = size / sizeof(int16_t);
+    //         LOG_INFO("Temperature string received from !%08x: %u sensor readings", static_cast<unsigned>(packet.from),
+    //                  static_cast<unsigned>(sensorCount));
+    //         for (size_t sensorIdx = 0; sensorIdx < sensorCount; sensorIdx++) {
+    //             const size_t offset = sensorIdx * sizeof(int16_t);
+    //             const uint16_t encoded = static_cast<uint16_t>(temperatures.bytes[offset]) |
+    //                                      (static_cast<uint16_t>(temperatures.bytes[offset + 1]) << 8);
+    //             const int32_t temperature =
+    //                 encoded <= static_cast<uint16_t>(std::numeric_limits<int16_t>::max())
+    //                     ? encoded
+    //                     : static_cast<int32_t>(encoded) - 0x10000;
+    //             if (temperature == INVALID_TEMPERATURE) {
+    //                 LOG_INFO("DS18B20 %u: unavailable", static_cast<unsigned>(sensorIdx));
+    //             } else {
+    //                 LOG_INFO("DS18B20 %u: %.2f C", static_cast<unsigned>(sensorIdx), temperature / 16.0f);
+    //             }
+    //         }
+    //     }
+    // }
+
 #if RAK11310_LORA_TEST_MODE
     if (packet.from != 0) {
         LOG_INFO("LoRa telemetry RX from !%08x variant=%u", static_cast<unsigned>(packet.from),
